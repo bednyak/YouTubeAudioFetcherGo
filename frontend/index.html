@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>YouTube Audio Fetcher</title>
+    <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+<div id="app">
+    <h1>YouTube Audio Fetcher</h1>
+
+    <div class="row">
+        <label for="url">YouTube video URL:</label>
+        <div class="row-inline">
+            <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=..." />
+        </div>
+    </div>
+
+    <div class="row">
+        <label for="folder">Output folder:</label>
+        <div class="row-inline">
+            <input id="folder" type="text" placeholder="/path/to/save" />
+            <button id="browseBtn">Browse...</button>
+        </div>
+    </div>
+
+    <div class="row">
+        <span id="status" class="status"></span>
+    </div>
+
+    <div id="progress" class="progress" style="display:none;"></div>
+
+    <div class="buttons">
+        <button id="fetchBtn">Fetch</button>
+        <button id="cancelBtn" class="secondary">Cancel</button>
+    </div>
+</div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
