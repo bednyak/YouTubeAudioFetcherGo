@@ -104,3 +104,19 @@ button:disabled {
     gap: 8px;
     margin-top: 8px;
 }
+
+.progress-container {
+  width: 100%;
+  height: 10px;
+  background: #eee;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+#progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #4caf50;
+  transition: width 0.2s ease;
+}

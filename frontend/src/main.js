@@ -1,65 +1,76 @@
 import "./style.css";
 import { FetchAudioFromVideo, ChooseFolder, Quit } from "../wailsjs/go/main/App";
+import { EventsOn } from "../wailsjs/runtime/runtime";
 
-// Elements
+// elements
 const urlInput = document.getElementById("url");
 const folderInput = document.getElementById("folder");
 const fetchBtn = document.getElementById("fetchBtn");
-const cancelBtn = document.getElementById("cancelBtn");
 const browseBtn = document.getElementById("browseBtn");
+const cancelBtn = document.getElementById("cancelBtn");
 const statusLabel = document.getElementById("status");
-const progressBar = document.getElementById("progress");
+const progressBar = document.getElementById("progress-bar");
 
-// Select output folder (native dialog via Go)
-browseBtn.addEventListener("click", async () => {
-    try {
-        const folder = await ChooseFolder();
-        if (folder) folderInput.value = folder;
-    } catch (err) {
-        console.error(err);
-        alert("Error selecting folder:\n" + err);
-    }
+// ---------- UI CONTROL ----------
+
+function setUI(enabled) {
+  urlInput.disabled = !enabled;
+  folderInput.disabled = !enabled;
+  fetchBtn.disabled = !enabled;
+  browseBtn.disabled = !enabled;
+}
+
+// ---------- EVENTS ----------
+
+EventsOn("download:status", (msg) => {
+  statusLabel.innerText = msg;
+  setUI(false);
 });
 
-// Fetch audio from video
-fetchBtn.addEventListener("click", async () => {
-    const url = urlInput.value.trim();
-    const folder = folderInput.value.trim();
-
-    if (!url) {
-        alert("Please enter YouTube URL");
-        return;
-    }
-    if (!folder) {
-        alert("Please select output folder");
-        return;
-    }
-
-    fetchBtn.disabled = true;
-    browseBtn.disabled = true;
-    statusLabel.innerText = "Fetching...";
-    progressBar.style.display = "block";
-
-    try {
-        const result = await FetchAudioFromVideo(url, folder);
-        console.log("[yt-dlp output]:\n" + result);
-        alert("Audio has been fetched and converted to MP3.");
-    } catch (err) {
-        console.error(err);
-        alert("Error:\n" + err);
-    } finally {
-        fetchBtn.disabled = false;
-        browseBtn.disabled = false;
-        statusLabel.innerText = "";      // прибрали "Idle"
-        progressBar.style.display = "none";
-    }
+EventsOn("download:progress", (p) => {
+  progressBar.style.width = p + "%";
 });
 
-// Cancel = close the program
-cancelBtn.addEventListener("click", async () => {
-    try {
-        await Quit();
-    } catch (err) {
-        console.error("Quit failed:", err);
-    }
+EventsOn("download:done", () => {
+  statusLabel.innerText = "Ready";
+  progressBar.style.width = "0%";
+  setUI(true);
 });
+
+EventsOn("download:error", (err) => {
+  statusLabel.innerText = "Error: " + err;
+  progressBar.style.width = "0%";
+  setUI(false);
+});
+
+// ---------- BUTTONS ----------
+
+browseBtn.onclick = async () => {
+  const folder = await ChooseFolder();
+  if (folder) folderInput.value = folder;
+};
+
+fetchBtn.onclick = async () => {
+  const url = urlInput.value.trim();
+  const folder = folderInput.value.trim();
+
+  if (!url || !folder) {
+    alert("Fill all fields");
+    return;
+  }
+
+  setUI(false);
+  statusLabel.innerText = "Fetching...";
+
+  try {
+    await FetchAudioFromVideo(url, folder);
+    statusLabel.innerText = "Done ✅";
+  } catch (err) {
+    alert(err);
+    statusLabel.innerText = "Error ❌";
+  }
+
+  setUI(true);
+};
+
+cancelBtn.onclick = () => Quit();

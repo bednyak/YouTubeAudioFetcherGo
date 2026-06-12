@@ -19,19 +19,22 @@
     <div class="row">
         <label for="folder">Output folder:</label>
         <div class="row-inline">
-            <input id="folder" type="text" placeholder="/path/to/save" />
+            <input id="folder" type="text" placeholder="Select folder..." />
             <button id="browseBtn">Browse...</button>
         </div>
     </div>
 
     <div class="row">
-        <span id="status" class="status"></span>
+        <span id="status" class="status">Initializing...</span>
     </div>
 
-    <div id="progress" class="progress" style="display:none;"></div>
+    <!-- 🔥 REAL PROGRESS BAR -->
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
 
     <div class="buttons">
-        <button id="fetchBtn">Fetch</button>
+        <button id="fetchBtn" disabled>Fetch</button>
         <button id="cancelBtn" class="secondary">Cancel</button>
     </div>
 </div>
