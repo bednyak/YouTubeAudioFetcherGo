@@ -17,7 +17,7 @@ func main() {
 	err := wails.Run(&options.App{
 		Title:  "YouTube Audio Fetcher",
 		Width:  650,
-		Height: 350,
+		Height: 400,
 
 		AssetServer: &assetserver.Options{
 			Assets: assets,
